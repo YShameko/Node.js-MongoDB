@@ -1,0 +1,7 @@
+*.log
+*.zip
+*.mp4
+*.ppt*
+.env
+node*/
+
