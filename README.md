@@ -7,18 +7,20 @@
 📌 Вимоги:
 ✅ Окремі файли для:
 
-Підключення до MongoDB (config/db.js)
-Моделі товару (models/productModel.js)
-CRUD-контролера (controllers/productController.js)
-Маршрутів (routes/productRoutes.js)
-Серверу Express (server.js)
+Підключення до MongoDB (config/db.js)  
+Моделі товару (models/productModel.js)  
+CRUD-контролера (controllers/productController.js)  
+Маршрутів (routes/productRoutes.js)  
+Серверу Express (server.js)  
+
 ✅ Операції API:
 
-🔹 GET /api/products – отримати всі товари
-🔹 GET /api/products/:id – отримати один товар
-🔹 POST /api/products – створити товар
-🔹 PUT /api/products/:id – оновити товар
-🔹 DELETE /api/products/:id – видалити товар
+🔹 GET /api/products – отримати всі товари  
+🔹 GET /api/products/:id – отримати один товар  
+🔹 POST /api/products – створити товар  
+🔹 PUT /api/products/:id – оновити товар  
+🔹 DELETE /api/products/:id – видалити товар  
+
 ✅ Використовувати:
 
 Express.js для створення сервера  
