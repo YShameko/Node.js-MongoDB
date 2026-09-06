@@ -1,0 +1,42 @@
+[{
+  "name": "iPhone 12",
+  "price": 700,
+  "category": "electronics",
+  "stock": 3
+},
+{
+  "name": "BigMac",
+  "price": 10,
+  "category": "food",
+  "stock": 120
+},
+{
+  "name": "Pizza",
+  "price": 12,
+  "category": "food",
+  "stock": 0
+},
+{
+  "name": "Cool jacket",
+  "price": 300,
+  "category": "clothing",
+  "stock": 5
+},
+{
+  "name": "Just T-Shirt",
+  "price": 12,
+  "category": "clothing",
+  "stock": 0
+},
+{
+  "name": "Above the sky",
+  "price": 25,
+  "category": "books",
+  "stock": 50
+},
+{
+  "name": "Tell me about it",
+  "price": 37,
+  "category": "books",
+  "stock": 10
+}]

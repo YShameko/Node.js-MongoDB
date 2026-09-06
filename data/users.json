@@ -1,0 +1,37 @@
+[
+{
+  "name": "Olena",
+  "email": "olena@example.com",
+  "age": 28,
+  "city": "Kraków",
+  "isActive": true
+},
+{
+  "name": "Jenna",
+  "email": "jenna@example.com",
+  "age": 23,
+  "city": "Kyiv",
+  "isActive": true
+},
+{
+  "name": "Petro",
+  "email": "petro@example.com",
+  "age": 26,
+  "city": "Kyiv",
+  "isActive": true
+},
+{
+  "name": "Dmytro",
+  "email": "dmytro@example.com",
+  "age": 35,
+  "city": "Kharkiv",
+  "isActive": false
+},
+{
+  "name": "Angela",
+  "email": "olena@example.com",
+  "age": 32,
+  "city": "Odesa",
+  "isActive": false
+}
+]
