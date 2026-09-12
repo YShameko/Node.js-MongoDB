@@ -1,20 +1,24 @@
 const express = require('express');
 const router = express.Router();
+
 const {
-    getProducts,
-    getProductById,
-    createProduct,
-    updateProduct,
-    deleteProduct
+  getProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
 } = require('../controllers/productController');
 
-// Маршрути для /api/products
-router.get('/', getProducts);
-router.post('/', createProduct);
+const authMiddleware = require('../middlewares/authMiddleware');
+const roleMiddleware = require('../middlewares/roleMiddleware');
 
-// Маршрути для /api/products/:id
+// Публічні маршрути
+router.get('/', getProducts);
 router.get('/:id', getProductById);
-router.put('/:id', updateProduct);
-router.delete('/:id', deleteProduct);
+
+// Захищені маршрути (потрібен токен і роль 'admin')
+router.post('/', authMiddleware, roleMiddleware('admin'), createProduct);
+router.put('/:id', authMiddleware, roleMiddleware('admin'), updateProduct);
+router.delete('/:id', authMiddleware, roleMiddleware('admin'), deleteProduct);
 
 module.exports = router;

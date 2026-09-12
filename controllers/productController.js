@@ -1,93 +1,109 @@
-const Product = require('../models/productModel');
+const Product = require('../models/Product');
 
-// Отримати всі товари
-// GET /api/products
-const getProducts = async (req, res) => {
-    try {
-        const products = await Product.find();
-        res.status(200).json(products);
-    } catch (error) {
-        res.status(500).json({ message: "Не вдалося отримати товари", error: error.message });
+// список товарів з пагінацією та фільтрацією за категорією
+exports.getProducts = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 10;
+    const category = req.query.category;
+
+    const filter = {};
+    if (category) {
+      filter.category = new RegExp(`^${category.trim()}$`, 'i');
     }
+
+    const skip = (page - 1) * limit;
+
+    const [products, totalProducts] = await Promise.all([
+      Product.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      Product.countDocuments(filter),
+    ]);
+
+    const totalPages = Math.ceil(totalProducts / limit);
+
+    return res.status(200).json({
+      page,
+      limit,
+      totalProducts,
+      totalPages,
+      products,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Помилка отримання товарів', error: error.message });
+  }
 };
 
-// Отримати один товар за ID
-// GET /api/products/:id
-const getProductById = async (req, res) => {
-    try {
-        const product = await Product.findById(req.params.id);
-        
-        if (!product) {
-            return res.status(404).json({ message: "Товар не знайдено" });
-        }
-        
-        res.status(200).json(product);
-    } catch (error) {
-        res.status(500).json({ message: "Помилка при отриманні товару", error: error.message });
+// Отримуємо один товар за ID
+exports.getProductById = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({ message: 'Товар не знайдено' });
     }
+
+    return res.status(200).json(product);
+  } catch (error) {
+    return res.status(500).json({ message: 'Помилка отримання товару', error: error.message });
+  }
 };
 
-// Створити новий товар
-// POST /api/products
-const createProduct = async (req, res) => {
-    try {
-        // Деструктуризуємо 'name' замість 'title'
-        const { name, price, category, stock } = req.body;
-        
-        const newProduct = new Product({
-            name,
-            price,
-            category,
-            stock
-        });
+// створюємо товар (тільки admin)
+exports.createProduct = async (req, res) => {
+  try {
+    const { title, description, price, stock, category } = req.body;
 
-        await newProduct.save();
-        res.status(201).json({ message: "Товар створено успішно", product: newProduct });
-    } catch (error) {
-        res.status(400).json({ message: "Не вдалося створити товар", error: error.message });
+    if (!title || price === undefined || !category) {
+      return res.status(400).json({ message: 'Поля title, price та category є обов\'язковими' });
     }
+
+    const newProduct = await Product.create({
+      title,
+      description,
+      price,
+      stock,
+      category,
+    });
+
+    return res.status(201).json(newProduct);
+  } catch (error) {
+    return res.status(500).json({ message: 'Помилка створення товару', error: error.message });
+  }
 };
 
-// Оновити існуючий товар
-// PUT /api/products/:id
-const updateProduct = async (req, res) => {
-    try {
-        const updatedProduct = await Product.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
+// оновлюємо товар (тільки admin)
+exports.updateProduct = async (req, res) => {
+  try {
+    const updatedProduct = await Product.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true } // повертає оновлений об'єкт та перевіряє min: 0
+    );
 
-        if (!updatedProduct) {
-            return res.status(404).json({ message: "Товар для оновлення не знайдено" });
-        }
-
-        res.status(200).json({ message: "Товар оновлено", product: updatedProduct });
-    } catch (error) {
-        res.status(400).json({ message: "Не вдалося оновити товар", error: error.message });
+    if (!updatedProduct) {
+      return res.status(404).json({ message: 'Товар не знайдено' });
     }
+
+    return res.status(200).json(updatedProduct);
+  } catch (error) {
+    return res.status(500).json({ message: 'Помилка оновлення товару', error: error.message });
+  }
 };
 
-// Видалити товар
-// DELETE /api/products/:id
-const deleteProduct = async (req, res) => {
-    try {
-        const deletedProduct = await Product.findByIdAndDelete(req.params.id);
+// видаляємо товар (тільки admin)
+exports.deleteProduct = async (req, res) => {
+  try {
+    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
 
-        if (!deletedProduct) {
-            return res.status(404).json({ message: "Товар для видалення не знайдено" });
-        }
-
-        res.status(200).json({ message: "Товар успішно видалено", product: deletedProduct });
-    } catch (error) {
-        res.status(500).json({ message: "Не вдалося видалити товар", error: error.message });
+    if (!deletedProduct) {
+      return res.status(404).json({ message: 'Товар не знайдено' });
     }
-};
 
-module.exports = {
-    getProducts,
-    getProductById,
-    createProduct,
-    updateProduct,
-    deleteProduct
+    return res.status(200).json({ message: 'Товар успішно видалено' });
+  } catch (error) {
+    return res.status(500).json({ message: 'Помилка видалення товару', error: error.message });
+  }
 };
